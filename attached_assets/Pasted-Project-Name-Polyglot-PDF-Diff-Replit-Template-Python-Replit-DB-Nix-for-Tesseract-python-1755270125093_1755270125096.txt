@@ -1,0 +1,204 @@
+Project Name: Polyglot-PDF-Diff
+Replit Template: Python + Replit DB + Nix (for Tesseract)
+
+python
+"""
+Build a PDF comparison app supporting 50+ languages with:
+1. Priority: Arabic & Hindi (full RTL/Indic support)
+2. Expanded Asian/African/European coverage
+3. Replit-optimized performance
+"""
+
+### 🌍 COMPREHENSIVE LANGUAGE CONFIG
+LANGUAGE_PACKS = {
+    # ===== PRIORITY LANGUAGES =====
+    "ar": {"ocr": "ara", "font": "NotoArabic", "rtl": True},  # Arabic
+    "hi": {"ocr": "hin", "font": "NotoDevanagari"},           # Hindi
+    
+    # ===== ADDITIONAL LANGUAGE GROUPS =====
+    # Middle Eastern
+    "fa": {"ocr": "fas", "rtl": True},  # Persian
+    "he": {"ocr": "heb", "rtl": True},  # Hebrew
+    "ur": {"ocr": "urd", "rtl": True},  # Urdu
+    
+    # South Asian
+    "bn": {"ocr": "ben"},  # Bengali
+    "ta": {"ocr": "tam"},  # Tamil
+    "te": {"ocr": "tel"},  # Telugu
+    "mr": {"ocr": "mar"},  # Marathi
+    
+    # East Asian
+    "zh": {"ocr": "chi_sim+chi_tra"},  # Chinese
+    "ja": {"ocr": "jpn"},              # Japanese
+    "ko": {"ocr": "kor"},              # Korean
+    
+    # Southeast Asian
+    "th": {"ocr": "tha"},  # Thai
+    "vi": {"ocr": "vie"},  # Vietnamese
+    "id": {"ocr": "ind"},  # Indonesian
+    
+    # African
+    "sw": {"ocr": "swa"},  # Swahili
+    "am": {"ocr": "amh"},  # Amharic
+    "yo": {"ocr": "yor"},  # Yoruba
+    
+    # European
+    "ru": {"ocr": "rus"},  # Russian
+    "de": {"ocr": "deu"},  # German
+    "fr": {"ocr": "fra"},  # French
+    "es": {"ocr": "spa"},  # Spanish
+    "pt": {"ocr": "por"},  # Portuguese
+    "it": {"ocr": "ita"},  # Italian
+}
+
+### 🛠️ RELEVANT REPLIT CONFIG
+"""
+1. Nix configuration for Tesseract:
+   ```nix
+   { pkgs }: {
+     deps = [
+       pkgs.tesseract4
+       pkgs.tesseract4-traineddata-ara
+       pkgs.tesseract4-traineddata-hin
+       # Add other languages as needed
+     ];
+   }
+Replit DB schema for caching:
+
+python
+from replit import db
+db["ocr_cache"] = {
+    "last_used": datetime.now(),
+    "language": "hi",
+    "text": "कached Hindi text..."
+}
+"""
+text
+
+### 📦 LANGUAGE-SPECIFIC DEPENDENCIES
+EXTRA_REQUIREMENTS = """
+# For complex scripts
+aksharamukha==0.5.3  # Indic script conversion
+cjkvi==0.2.1         # CJK character handling
+pyarabic==1.0.6      # Arabic diacritics
+
+# Font packages
+noto-fonts @ https://github.com/googlefonts/noto-fonts/archive/refs/heads/main.zip
+"""
+
+### 🔄 LANGUAGE DETECTION LOGIC
+def detect_language(text):
+    """Auto-detect using FastText with fallback"""
+    try:
+        import fasttext
+        model = fasttext.load_model('lid.176.ftz')
+        return model.predict(text)[0][0].replace('__label__','')
+    except:
+        # Fallback to simple character detection
+        if any("\u0600" <= c <= "\u06FF" for c in text):  # Arabic range
+            return "ar"
+        elif any("\u0900" <= c <= "\u097F" for c in text):  # Devanagari
+            return "hi"
+        return "en"  # Default
+
+### 📱 MOBILE UI ENHANCEMENTS
+MOBILE_UI = """
+1. Language selector with flags:
+   ```python
+   st.selectbox("🌐", options=list(LANGUAGE_PACKS.keys()),
+               format_func=lambda x: f"{LANGUAGE_PACKS[x].get('flag','')} {x.upper()}")
+Dynamic font loading:
+
+python
+st.markdown(f"<style>@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+{lang}');</style>",
+            unsafe_allow_html=True)
+"""
+
+🧰 TESTING SUITE
+TEST_CASES = [
+{
+"name": "Arabic-English Contract",
+"files": ["ar_en_contract_v1.pdf", "ar_en_contract_v2.pdf"],
+"expected_changes": 3
+},
+{
+"name": "Hindi Technical Manual",
+"files": ["hindi_manual_old.pdf", "hindi_manual_new.pdf"],
+"expected_changes": 5
+},
+{
+"name": "Japanese Manga Translation",
+"files": ["jp_manga_raw.pdf", "jp_manga_translated.pdf"],
+"expected_changes": 12
+}
+]
+
+🚀 DEPLOYMENT NOTES
+"""
+
+Replit Setup:
+
+Enable 'Always On'
+
+Set Python 3.10+
+
+Configure Nix for Tesseract
+
+For Android Access:
+
+python
+st.write("""<meta name="viewport" content="width=device-width, initial-scale=1.0">""",
+        unsafe_allow_html=True)
+"""
+
+text
+
+---
+
+### **Key Additions**
+1. **50+ Language Support**
+   - Grouped by script type (RTL, Indic, CJK, etc.)
+   - Special handling for complex scripts
+
+2. **Replit-Specific Features**
+   - Nix configuration for language packs
+   - Replit DB caching schema
+   - Mobile meta tags
+
+3. **Enhanced Detection**
+   - FastText auto-detection with fallback
+   - Character range checks
+
+4. **Testing Infrastructure**
+   - Pre-defined test cases
+   - Expected change validation
+
+---
+
+### **How to Implement**
+1. **In Replit:**
+   ```bash
+   # Install Nix packages
+   echo '{ pkgs }: { deps = [ pkgs.tesseract4 pkgs.tesseract4-traineddata-ara ]; }' > replit.nix
+   
+   # Install Python deps
+   pip install -r requirements.txt
+For New Languages:
+
+python
+# Add to LANGUAGE_PACKS
+"si": {"ocr": "sin"},  # Sinhala
+"km": {"ocr": "khm"},  # Khmer
+Expected Output Structure
+text
+/Polyglot-PDF-Diff
+├── .replit
+├── replit.nix
+├── app.py
+├── requirements.txt
+├── tests/
+│   ├── ar_en_contract_v1.pdf
+│   └── hindi_manual_old.pdf
+└── fonts/
+    ├── NotoArabic.ttf
+    └── NotoDevanagari.ttf
